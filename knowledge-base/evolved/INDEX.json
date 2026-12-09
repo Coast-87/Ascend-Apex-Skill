@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "kb_name": "ascend-apex-kb",
+  "kb_version": "2.2.0",
+  "target_baseline": {
+    "cann": "9.1.0",
+    "soc_primary": "Ascend910B (dav_c220 / arch22)",
+    "note": "Layer 1 实测条目优先级高于 Layer 0 通用底座；跨 2 题复现晋升为 [L2 跨题铁律]"
+  },
+  "last_trained": "2026-12-09",
+  "trained_sources": [
+    "01-ConcatD",
+    "02-ConfusionTransposeD",
+    "03-CTCLossV2 (R1-R8: 30.79 -> 63.70 / #22)",
+    "06-PadV3Grad (R8-R16: 34.69 -> 52.46 best / 52.45 #66 + 7-probe X-Ray)",
+    "07-PReluGradUpdate",
+    "08-QuantUpdateScatter",
+    "09-StridedSliceGrad"
+  ],
+  "layers": {
+    "layer0_base": "../base/",
+    "layer1_evolved": "./",
+    "layer2_template": "../../resources/op-kb-templates/"
+  },
+  "core_files": {
+    "quickref": "QUICKREF.md",
+    "overrides": "overrides.md",
+    "hardware_laws": "hardware-laws.md",
+    "judge_forensics": "judge-forensics.md",
+    "negative_blacklist": "negative-blacklist.md",
+    "changelog": "CHANGELOG.md"
+  },
+  "families": {
+    "memory-layout": {
+      "display_name": "访存 / 重排 / 切片族",
+      "file": "families/memory-layout.md",
+      "ext_template": "ext-memory-layout.md",
+      "keywords": [
+        "concat", "transpose", "permute", "reshape", "pad", "slice",
+        "strided", "split", "gather", "scatter", "copy", "tile", "fractal_nz"
+      ],
+      "examples": ["01-ConcatD", "02-ConfusionTransposeD", "06-PadV3Grad", "09-StridedSliceGrad"]
+    },
+    "elementwise-quant": {
+      "display_name": "逐元素 / 广播 / 量化族",
+      "file": "families/elementwise-quant.md",
+      "ext_template": "ext-elementwise-quant.md",
+      "keywords": [
+        "prelu", "relu", "gelu", "silu", "mul", "add", "quant", "dequant",
+        "cast", "broadcast", "scatter", "update", "activation", "clamp"
+      ],
+      "examples": ["07-PReluGradUpdate", "08-QuantUpdateScatter"]
+    },
+    "reduction-norm": {
+      "display_name": "归约 / 归一化 / 损失族",
+      "file": "families/reduction-norm.md",
+      "ext_template": "ext-reduction-norm.md",
+      "keywords": [
+        "norm", "layernorm", "rmsnorm", "batchnorm", "syncbatchnorm", "groupnorm",
+        "softmax", "reduce", "sum", "mean", "margin", "loss", "stats", "var", "std"
+      ],
+      "examples": ["04-LayerNormV3", "05-MultilabelMarginLoss", "10-SyncBatchNormGatherStats"]
+    },
+    "dp-recurrence-scan": {
+      "display_name": "串行递推 / 动态规划 / 前缀扫描族",
+      "file": "families/dp-recurrence-scan.md",
+      "ext_template": "ext-dp-recurrence-scan.md",
+      "keywords": [
+        "ctc", "ctcloss", "scan", "cumsum", "cumprod", "logcumsumexp",
+        "recurrence", "rnn", "gru", "lstm", "viterbi", "dp", "ssm", "mamba"
+      ],
+      "examples": ["03-CTCLossV2"]
+    }
+  },
+  "cases": [
+    "cases/03-ctcloss-v2-r1-r8.md",
+    "cases/cross-op-lessons-01-02-07-08-09.md"
+  ],
+  "error_code_routes": {
+    "507035": ["overrides.md#OVR-001", "hardware-laws.md#HW-001", "hardware-laws.md#HW-003", "hardware-laws.md#HW-015", "../base/ascendc/ascendc-crash-debug/SKILL.md"],
+    "507034": ["hardware-laws.md#HW-006", "../base/ascendc/ascendc-sync-audit/SKILL.md"],
+    "0x31": ["hardware-laws.md#HW-004"],
+    "0x8000": ["hardware-laws.md#HW-004"],
+    "0x7f7fffff": ["hardware-laws.md#HW-003"],
+    "561002": ["overrides.md#OVR-006", "judge-forensics.md#JF-005"],
+    "561103": ["judge-forensics.md#JF-005"],
+    "300s_hang": ["hardware-laws.md#HW-005", "hardware-laws.md#HW-006", "hardware-laws.md#HW-020", "../base/ascendc/ascendc-sync-audit/SKILL.md"],
+    "l1i_cliff": ["hardware-laws.md#HW-002", "hardware-laws.md#HW-019", "negative-blacklist.md#NEG-003"],
+    "link_order_l1i": ["hardware-laws.md#HW-019", "hardware-laws.md#HW-002"],
+    "bf16_cast": ["hardware-laws.md#HW-010"],
+    "compares_garbage": ["hardware-laws.md#HW-009"],
+    "bankgroup": ["hardware-laws.md#HW-007", "hardware-laws.md#HW-018"],
+    "narrow_2d_mte3": ["hardware-laws.md#HW-016", "hardware-laws.md#HW-018", "hardware-laws.md#HW-021"],
+    "narrow_2d_mte2": ["hardware-laws.md#HW-017", "hardware-laws.md#HW-018"],
+    "scalar_div_table": ["hardware-laws.md#HW-020", "hardware-laws.md#HW-012"],
+    "pingpong_race": ["hardware-laws.md#HW-021", "hardware-laws.md#HW-005", "hardware-laws.md#HW-020"],
+    "scalar_bound": ["overrides.md#OVR-002", "overrides.md#OVR-003", "hardware-laws.md#HW-011", "hardware-laws.md#HW-020"],
+    "vec_bloated": ["hardware-laws.md#HW-001", "negative-blacklist.md#NEG-006"],
+    "mte2_amp": ["hardware-laws.md#HW-014", "negative-blacklist.md#NEG-C08"],
+    "frame_floor": ["overrides.md#OVR-004", "hardware-laws.md#HW-008", "families/memory-layout.md#PAT-MEM-004"],
+    "cold_only_gain": ["judge-forensics.md#JF-006", "hardware-laws.md#HW-008"],
+    "serial_multiplane_regress": ["negative-blacklist.md#NEG-C10"]
+  }
+}

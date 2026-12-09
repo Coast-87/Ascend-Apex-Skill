@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "op_name": "{{OP_NAME}}",
+  "problem_id": "{{PROBLEM_ID}}",
+  "archetype": "{{ARCHETYPE}}",
+  "hub_binding": {
+    "pinned_release": null,
+    "invalidation_epoch": 0,
+    "last_sync": ""
+  },
+  "directions": [
+    {
+      "dir_id": "D-BASELINE-FORENSICS",
+      "title": "ref-tbe 硬上界与首版 0->1 Pass 基线",
+      "layer": "L0",
+      "tiling_key": "ALL",
+      "scope": {
+        "soc": "910b",
+        "arch": "dav_c220",
+        "cann": "9.1.0",
+        "operator": "{{OP_NAME}}",
+        "family": "{{ARCHETYPE}}"
+      },
+      "status": "OPEN",
+      "weight_signal": "UNKNOWN",
+      "bottleneck": "UNKNOWN",
+      "headroom_x": 2.0,
+      "compile_cost": 1.0,
+      "hypothesis": "先用 ref-tbe 核对硬上界与特殊值语义，拿到首版全绿 Pass 与 msprof 量级锚点",
+      "expected_signal": "samples/case.json 过线且 msprof 确认 µs 量级",
+      "based_on_entries": ["JF-001", "JF-004", "OVR-001"],
+      "tested_bounds": {},
+      "local_no_gain_streak": 0,
+      "drift_flags": [],
+      "correction_history": [],
+      "last_updated": "{{DATE}}"
+    }
+  ]
+}
